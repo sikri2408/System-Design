@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 8, High-Resolution Image Synthesis
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 8, High-Resolution Image Synthesis
 
 **An autoregressive model turns an image into discrete tokens, predicts them one by one with a Transformer, then decodes them back into pixels.**
 

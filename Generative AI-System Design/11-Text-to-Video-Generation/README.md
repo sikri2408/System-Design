@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 11, Text-to-Video Generation
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 11, Text-to-Video Generation
 
 ## 1. Problem and requirements
 

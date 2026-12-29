@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 7, Realistic Face Generation
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 7, Realistic Face Generation
 
 **A GAN turns random noise into a face in one fast step, because a generator and a discriminator train by competing.**
 
@@ -124,9 +122,9 @@ Freezing one network while the other learns keeps each update focused on one goa
 
 **Loss.** The discriminator minimizes binary cross-entropy over real and fake images. The generator wants the discriminator to output 1 on fakes, so it maximizes log D(G(z)). Together they form the minimax loss.
 
-```latex
+$$
 \min_G \max_D \; \frac{1}{m}\sum_{i=1}^{m} \log D(x_i) + \frac{1}{n}\sum_{j=1}^{n} \log\bigl(1 - D(G(z_j))\bigr)
-```
+$$
 
 **Training problems and fixes**
 

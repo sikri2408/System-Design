@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 10, Personalized Headshot Generation
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 10, Personalized Headshot Generation
 
 **Teach a pretrained text-to-image model who you are with a handful of photos, then ask it for professional headshots of you.**
 
@@ -61,9 +59,9 @@ It learns details well from few images, but needs several gigabytes of storage p
 
 **LoRA.** Freeze the original weights and train small low-rank matrices added to existing layers. Only a few megabytes are stored per subject, and the base model is preserved. It learns fewer details than DreamBooth, because far fewer parameters change.
 
-```latex
+$$
 W' = W + \Delta W, \qquad \Delta W = A B, \qquad \text{extra parameters} = r\,(d_{in} + d_{out}) \ll d_{in} \cdot d_{out}
-```
+$$
 
 ![Diagram: The three methods differ in what they train (textual inversion vs DreamBooth vs LoRA)](images/chart-45413b1fda0a03b8.png)
 
@@ -117,9 +115,9 @@ We have only 10 to 20 photos, so three steps stretch them:
 - **Reconstruction loss:** compares generated results with the real photos of the subject. It preserves identity.
 - **Class-specific prior preservation loss:** compares generated images with generic faces. It keeps general human traits and stops overfitting to one identity.
 
-```latex
+$$
 \text{Overall loss} = \alpha \cdot \text{reconstruction loss} + \beta \cdot \text{prior preservation loss}
-```
+$$
 
 The weights alpha and beta are hyperparameters that trade identity strength against general ability.
 

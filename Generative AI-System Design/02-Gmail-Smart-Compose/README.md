@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 2, Gmail Smart Compose
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 2, Gmail Smart Compose
 
 **Smart Compose predicts the next few words of an email as you type, using a decoder-only Transformer, and a small set of filters keeps the suggestions short, confident and fair.**
 

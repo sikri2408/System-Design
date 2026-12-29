@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 1 overview
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 1 overview
 
 **GenAI creates new content, and a 7-step checklist helps you design any GenAI system in an interview.** This chapter explains what GenAI is, why it got strong, and the checklist the rest of the book follows.
 
@@ -103,9 +101,9 @@ The Transformer is the architecture behind most GenAI models. Its key idea is se
 + Line thickness = how much attention each word gets
 + Query word: sat — the \[1\], cat, on, the \[2\]
 
-```latex
+$$
 \text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^{T}}{\sqrt{d_k}}\right)V
-```
+$$
 
 - **Q (query):** what this word is looking for.
 - **K (key):** what each word offers.

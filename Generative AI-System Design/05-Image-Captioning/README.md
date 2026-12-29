@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 5, Image Captioning
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 5, Image Captioning
 
 **An image captioner pairs an image encoder (which turns pixels into a token sequence) with a text decoder (which writes the caption).**
 

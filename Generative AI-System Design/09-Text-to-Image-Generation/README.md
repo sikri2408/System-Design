@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 9, Text-to-Image Generation
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 9, Text-to-Image Generation
 
 **A diffusion model starts from pure noise and removes it step by step, guided by the text prompt, until a clear image appears.**
 
@@ -132,9 +130,9 @@ One training example goes through four steps:
 
 The true noise is known because we added it, so the loss is a plain comparison.
 
-```latex
+$$
 x_t = \sqrt{\bar{\alpha}_t}\,x_0 + \sqrt{1-\bar{\alpha}_t}\,\epsilon \qquad L = \mathbb{E}\,\bigl\lVert \epsilon - \epsilon_\theta(x_t, t, c) \bigr\rVert^2
-```
+$$
 
 Predicting the noise works better than predicting the clean image directly.
 

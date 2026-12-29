@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 6, Retrieval-Augmented Generation (RAG)
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 6, Retrieval-Augmented Generation (RAG)
 
 **RAG lets a general LLM answer from your own documents: find the right chunks first, then write the answer from them.**
 
@@ -61,9 +59,9 @@ RAG quality depends on how well the knowledge base is prepared. Three steps turn
 
 **How big is the index?** Assume each page has about 1,500 characters and 3 images. With 500-character chunks and 200 overlap, a page gives 5 text chunks plus 3 image chunks.
 
-```latex
+$$
 5M \times \left(\frac{1500}{500-200} + 3\right) = 40M \text{ chunks}
-```
+$$
 
 That is about 40 million chunks, growing 20% a year. Keyword search and full-text search are slow at this scale and miss synonyms. Knowledge graphs are costly to build. **Vector search** understands meaning and scales, so we choose it.
 

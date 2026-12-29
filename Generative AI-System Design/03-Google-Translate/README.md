@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 3, Google Translate
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 3, Google Translate
 
 **A translation system uses an encoder-decoder Transformer: the encoder understands the source sentence and the decoder writes it in the target language.**
 

@@ -1,6 +1,4 @@
-# GenAI system design: Chapter 4, ChatGPT personal assistant chatbot
-
-28 Dec 2026 · @Gandharv Sikri
+# Chapter 4, ChatGPT personal assistant chatbot
 
 **A chatbot is a decoder-only LLM trained in three stages (pretrain, instruction finetune, human-feedback alignment) and wrapped in safety checks.**
 
