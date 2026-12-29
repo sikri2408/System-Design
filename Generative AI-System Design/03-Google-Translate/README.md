@@ -42,38 +42,6 @@ BPE starts from single characters, then repeatedly merges the most frequent pair
 
 ![Diagram: BPE builds tokens by merging the most frequent pair each step (BPE merge steps · 5 merges)](images/chart-3b7c23d0d90f5cae.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Step 1
-+ d (Step 1)
-+ \+
-+ o (Step 1)
-+ do (builds dog) · seen 10 times (Step 1)
-+ Step 2
-+ do (builds dog) (Step 2)
-+ \+
-+ g (Step 2)
-+ dog (builds dog) · seen 10 times (Step 2)
-+ Step 3
-+ c (Step 3)
-+ \+
-+ a (Step 3)
-+ ca (builds cat) · seen 8 times (Step 3)
-+ Step 4
-+ ca (builds cat) (Step 4)
-+ \+
-+ t (Step 4)
-+ cat (builds cat) · seen 8 times (Step 4)
-+ Step 5
-+ s (Step 5)
-+ \+
-+ \</w> (Step 5)
-+ s\</w> (shared plural ending) · seen 7 times (Step 5)
-+ o → do
-+ g → dog
-+ a → ca
-+ t → cat
-+ \</w> → s\</w>
 
 The merging stops when the vocabulary reaches the target size.
 
@@ -85,16 +53,6 @@ The merging stops when the vocabulary reaches the target size.
 
 ![Diagram: The encoder reads the source and the decoder writes the target (encoder-decoder translation · 4 blocks)](images/chart-71085861c5e4392d.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Source text · In French
-+ Encoder · Reads all words (understands the source)
-+ Decoder · Writes one token (writes the target)
-+ Target text · In Korean
-+ Cross-attention lets each target token look at the whole source sentence.
-+ Source text → Encoder
-+ Decoder → Decoder
-+ Encoder → Decoder: cross-attention
 
 Three differences between the two:
 
@@ -109,21 +67,6 @@ Three differences between the two:
 **1. Pretraining.** Use general multilingual data (C4, Wikipedia, StackExchange). Keep every language we plan to translate and drop the rest. The goal is masked language modeling (MLM): hide some input tokens and predict them. Next-token prediction would let the decoder cheat, since the encoder already sees the whole sentence. In practice, teams reuse public pretrained models such as T5 or BART, which saves a lot of cost.
 
 ![Diagram: Masked language modeling: hide tokens, then predict them (masked language modeling · predict hidden tokens)](images/chart-e642b970dc86b702.png)
-
-+ Encoder input, some tokens hidden
-+ Thank
-+ &#91;MASK\] 🟡
-+ for
-+ inviting
-+ &#91;MASK\] 🟡
-+ Encoder · Uses the context around the gaps
-+ Decoder · Predicts the next token
-+ Decoder input · Start token + full text
-+ Loss counted on the masked tokens only
-+ for → Encoder
-+ Encoder → Decoder
-+ Decoder input → Decoder
-+ Decoder → Loss counted on the masked tokens only
 
 **2. Supervised finetuning.** Train on the sentence pairs, with cross-entropy loss on the correct next token. Two options:
 
@@ -159,20 +102,6 @@ Two components work together:
 
 ![Diagram: A detector finds the source language, then a bilingual model translates (translation system · detector then bilingual model)](images/chart-042aa0f3286f5383.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Input · French text
-+ Detector · Language ID (encoder-only classifier)
-+ Translate · Pick the model (translation service)
-+ Target: Korean
-+ English to French (encoder-decoder models, chosen one in bold)
-+ French to Korean
-+ Spanish to Korean (encoder-decoder models, chosen one in bold)
-+ The chosen model translates with beam search.
-+ Input → Detector
-+ Detector → Translate
-+ Target: Korean → Translate
-+ Translate → English to French, French to Korean, Spanish to Korean
 
 ## 7. Interview takeaways
 

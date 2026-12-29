@@ -58,15 +58,6 @@ About 500 million image-caption pairs need cleaning before training.
 
 ![Diagram: The U-Net shrinks the image, then rebuilds it, with the prompt steering every block (U-Net · down, bottleneck, up, with text cross-attention)](images/chart-48c8a065c914bef2.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ skip connections carry fine detail across
-+ bottleneck
-+ noisy image in · predicted noise out
-+ Text embedding · T5 or CLIP
-+ Downsampling: smaller, more channels
-+ Upsampling: bigger, fewer channels
-+ Cross-attention: queries from image features, keys and values from text embeddings.
 
 The text embedding reaches every block, so the prompt shapes the noise guess at every scale.
 
@@ -77,25 +68,6 @@ The text embedding reaches every block, so the prompt shapes the noise guess at 
 
 ![Diagram: Diffusion learns to reverse a noising process (diffusion · forward noising, backward denoising)](images/chart-0d906eb0a2256c0f.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Forward: add noise (no ML model)
-+ Clean image
-+ Some noise \[1\]
-+ Mostly noise \[1\]
-+ Pure noise \[1\]
-+ Backward: remove noise (the model learns this)
-+ Pure noise \[2\]
-+ Mostly noise \[2\]
-+ Some noise \[2\]
-+ New image
-+ Text prompt
-+ Clean image → Some noise \[1\]: add noise
-+ Some noise \[1\] → Mostly noise \[1\]: add noise
-+ Mostly noise \[1\] → Pure noise \[1\]: add noise
-+ Pure noise \[2\] → Mostly noise \[2\]: denoise · Text prompt
-+ Mostly noise \[2\] → Some noise \[2\]: denoise · Text prompt
-+ Some noise \[2\] → New image: denoise · Text prompt
 
 The forward path is fixed math; only the backward path needs a trained model, guided by the prompt.
 
@@ -107,26 +79,6 @@ One training example goes through four steps:
 4. **Compute loss.** Mean squared error between the true noise and the predicted noise.
 
 ![Diagram: One training step: add noise, predict it, compare (training step · four stages)](images/chart-8fd829cd931f4d14.png)
-
-+ Clean image · from the data
-+ 1 Add noise · random step t
-+ Noisy image · plus step t
-+ True noise · what we added
-+ 4 Loss (MSE) · true vs predicted
-+ 3 Predict noise · U-Net or DiT
-+ Caption · from the data
-+ 2 Text encoder · T5 or CLIP
-+ Text embedding · prompt as numbers
-+ The model only ever sees the noisy image, the step and the text; it learns to guess the noise.
-+ Clean image → 1 Add noise
-+ 1 Add noise → Noisy image
-+ 1 Add noise → True noise
-+ True noise → 4 Loss (MSE)
-+ Noisy image → 3 Predict noise
-+ Caption → 2 Text encoder
-+ 2 Text encoder → Text embedding
-+ Text embedding → 3 Predict noise
-+ 3 Predict noise → 4 Loss (MSE)
 
 The true noise is known because we added it, so the loss is a plain comparison.
 
@@ -142,19 +94,6 @@ Predicting the noise works better than predicting the clean image directly.
 - **Slow sampling** is eased by algorithms such as DDIM, which cut roughly 1,000 steps to as few as 20 while keeping quality.
 
 ![Diagram: Every step makes two noise guesses and pushes toward the prompt (sampling · CFG and fewer steps)](images/chart-77a7adde7808e97b.png)
-
-+ Noisy image · start: random
-+ Model + prompt · noise guess A
-+ Model, no prompt · noise guess B
-+ Combine (CFG) · boost A minus B
-+ Clearer image · noise removed
-+ DDIM: cuts about 1,000 steps to as few as 20.
-+ CFG: the model is trained with and without the prompt, so it can make both guesses.
-+ Noisy image → Model + prompt
-+ Noisy image → Model, no prompt
-+ Combine (CFG) → Clearer image
-+ Clearer image → Noisy image: repeat until the image is clear
-+ Combine (CFG) ← Model + prompt; Model, no prompt
 
 The loop repeats every step; CFG sharpens each step, and DDIM cuts how many steps are needed.
 
@@ -199,27 +138,6 @@ Four pipelines surround the model:
 
 ![Diagram: Safety checks wrap generation, and upscalers run last (inference pipeline · safety, generation, upscaling)](images/chart-5162cd0cc5bd4d95.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ unsafe images blocked
-+ User prompt · auto-complete helps
-+ Prompt safety · text classifier
-+ Enhancement · adds clear detail
-+ Image generation · T5 + diffusion
-+ Harm detection · checks the image
-+ Super-res 1 · 64 to 256 px
-+ Super-res 2 · 256 to 1024 px
-+ Final image · 1024x1024
-+ Safety gate · Generation · Upscaling · Final output
-+ User prompt → Prompt safety
-+ Prompt safety → Enhancement
-+ Enhancement → Image generation
-+ Image generation → Harm detection: generated image
-+ Harm detection → Super-res 1
-+ Super-res 1 → Super-res 2
-+ Super-res 2 → Final image
-+ Prompt safety → Prompt safety: rejected prompts stop here
-+ Harm detection → unsafe images blocked
 
 A request passes two safety gates, one on the prompt and one on the image, around the generation step.
 

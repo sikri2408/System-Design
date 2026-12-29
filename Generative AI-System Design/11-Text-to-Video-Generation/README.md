@@ -40,25 +40,6 @@ To generate: start from random latent noise, denoise it step by step while follo
 
 ![Diagram: Latent diffusion denoises a small latent, then decodes it to video (latent diffusion model)](images/chart-17e02ba9b5b5ab3c.png)
 
-+ Training setup: compress once
-  + Original video · 120 frames, 720p
-  + Visual encoder · 8x smaller in space, time
-  + Latent video · 15 frames, 160x90
-  + Train diffusion · on latents only
-+ Generation: denoise, then decode
-  + Random noise · in latent space
-  + Diffusion model · many denoise steps
-  + Denoised latent · clean but small
-  + Visual decoder · back to pixels
-+ The text prompt is encoded and guides every denoising step.
-+ Original video → Visual encoder
-+ Visual encoder → Latent video
-+ Latent video → Train diffusion
-+ Random noise → Diffusion model
-+ Diffusion model → Denoised latent
-+ Denoised latent → Visual decoder
-+ Denoised latent → Latent video
-
 The expensive denoising loop runs on the small latent; only the last step touches full pixels.
 
 ## 3. Data preparation
@@ -78,23 +59,6 @@ The expensive denoising loop runs on the small latent; only the last step touche
 The result is pairs of video latents and caption embeddings, ready for training.
 
 ![Diagram: Videos and captions are prepared once, then stored (data preparation)](images/chart-55706c1937044e2a.png)
-
-+ Video track
-  + Raw videos · 100 million (Raw input)
-  + Filter · quality, dupes, harm (Video cleanup)
-  + Standardize · 5s, 24 FPS, 720p (Video cleanup)
-  + Precompute latents · stored video latents (Stored for training)
-+ Caption track
-  + Raw captions · noisy or missing (Raw input)
-  + Re-caption · fill gaps, add detail (Caption work)
-  + Text encoder · pretrained (Caption work)
-  + Caption embeddings · stored (Stored for training)
-+ Raw videos → Filter
-+ Filter → Standardize
-+ Standardize → Precompute latents
-+ Raw captions → Re-caption
-+ Re-caption → Text encoder
-+ Text encoder → Caption embeddings
 
 Both tracks end in stored files, so training never repeats this work.
 
@@ -122,20 +86,6 @@ DiT cuts the input into patches and runs a Transformer over them. Four parts cha
 
 ![Diagram: DiT for video works on 3D patches of space and time (DiT for video)](images/chart-3cce74b6d1518030.png)
 
-+ Noisy latent · video, not image
-+ Patchify · 3D blocks
-+ Position encoding · space and time place
-+ Transformer
-+ Unpatchify · noise shape · predicted noise
-+ Text and timestep · cross-attention input
-+ U-Net alternative · add temporal attention and 3D convolution
-+ Teal blocks change for video · the rest works as in image DiT
-+ Noisy latent → Patchify
-+ Patchify → Position encoding
-+ Position encoding → Transformer
-+ Transformer → Unpatchify
-+ Text and timestep → Position encoding
-
 Only patchify, position encoding and unpatchify need video-aware changes.
 
 ### Training
@@ -157,24 +107,6 @@ The book picks Strategy 1 for simplicity; both work.
 
 ![Diagram: Two ways to use plentiful image data for video training (training strategies)](images/chart-19a8a20b4de4b634.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Strategy 1: one stage (chosen)
-+ Video-text pairs
-+ Image-text pairs
-+ Joint training · mixed batches
-+ DiT model · ready after one stage
-+ Strategy 2: two stages
-+ Image-text pairs
-+ Image pretraining · stage 1
-+ Video finetuning · stage 2, video-text pairs
-+ DiT
-+ Both let the model learn from hundreds of millions of image-text pairs.
-+ Video-text pairs → Joint training
-+ Joint training → DiT model
-+ Image-text pairs → Image pretraining
-+ Image pretraining → Video finetuning
-+ Video finetuning → DiT
 
 Strategy 1 trades a little flexibility for a simpler, single training run.
 
@@ -202,21 +134,6 @@ Benchmarks such as **VBench** and **Movie Gen Bench** supply a fixed prompt set 
 4. Take the Frechet distance between the two. **Lower is better.**
 
 ![Diagram: FVD compares real and generated videos in feature space (FVD calculation)](images/chart-b3eb41d1333433b8.png)
-
-+ Real videos · reference set
-+ Generated videos · from the model
-+ I3D features · sees motion too
-+ I3D features · same pretrained model
-+ Mean, covariance · of real features
-+ Mean, covariance · of generated features
-+ FVD score · lower is better
-+ FVD is the Frechet distance between the two feature distributions.
-+ Real videos → I3D features · sees motion too
-+ I3D features · sees motion too → Mean, covariance · of real features
-+ Mean, covariance · of real features → FVD score
-+ Generated videos → I3D features · same pretrained model
-+ I3D features · same pretrained model → Mean, covariance · of generated features
-+ Mean, covariance · of generated features → FVD score
 
 Because I3D reads motion, FVD punishes flicker that frame-by-frame FID misses.
 
@@ -255,27 +172,6 @@ New for video: the visual decoder and temporal super-resolution.
 
 ![Diagram: Inference pipeline with two safety gates (inference pipeline)](images/chart-b8067d64a0c92666.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ User prompt · with auto-complete
-+ Prompt safety · gate 1
-+ Prompt enhancer · richer text
-+ Video generator · text encoder + LDM
-+ Visual decoder · latent to pixels
-+ Harm detector · gate 2
-+ Super-resolution · spatial, then temporal
-+ Video to user
-+ Reject request 🟡
-+ New for video: decoder and
-+ temporal super-resolution
-+ User prompt → Prompt safety
-+ Prompt safety → Prompt enhancer
-+ Prompt enhancer → Video generator
-+ Video generator → Video generator
-+ Harm detector → Super-resolution
-+ Prompt safety ⇢ Reject request 🟡
-+ Harm detector ⇢ Reject request 🟡
-+ Super-resolution → Video to user
 
 Unsafe prompts stop early; unsafe videos stop before reaching the user.
 

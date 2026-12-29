@@ -24,16 +24,6 @@ Other approaches exist (BLIP-2, BLIP-3, InternVL), but this chapter uses the enc
 
 ![Diagram: The encoder turns the image into tokens, the decoder writes the caption (image captioning model · encoder and decoder)](images/chart-9a3dde7723646e03.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Image · Uploaded asset
-+ Image encoder · Pixels to tokens
-+ Image tokens
-+ Text decoder · Writes the caption
-+ Caption · A flower icon
-+ While writing, the decoder attends to different image tokens.
-+ Image → Image encoder
-+ Text decoder → Caption
 
 ## 3. Data
 
@@ -56,11 +46,6 @@ Not every pair is good for training, so captions and images are cleaned separate
 
 ![Diagram: Resize keeps the aspect ratio, then a center crop makes it square (resize then center-crop · 512 x 768 to 256 x 256)](images/chart-6c9d8b3961c844e0.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ 1\. Original · 512 x 768
-+ 2\. Resize · 256 x 384 · Top and bottom trimmed
-+ 3\. Center-crop · 256 x 256
 
 ## 4. Model
 
@@ -82,12 +67,6 @@ We choose a Vision Transformer. Its steps:
 
 ![Diagram: Patchify turns an image into a token sequence for the Transformer (patchify · 16 patches become a token sequence)](images/chart-61930956dca86e5c.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Image 256 x 256, cut into 16 patches
-+ Patch tokens (first 8 of 16 shown) · ...
-+ Position info added to every token, so the model knows where each patch sat
-+ Each patch is flattened and projected to a vector. The sequence then enters the Transformer.
 
 ### Text decoder
 
@@ -117,13 +96,6 @@ Pros: it rewards consensus, weights important words, and is robust to wording di
 
 ![Chart: CIDEr averages the similarity to each reference caption (CIDEr worked example · 3 references, average 0.570)](images/chart-49799b7d04b67472.png)
 
-+ Generated caption: Tulip with leaves
-+ Ref 1: Blooming tulip with leaves: 0.688
-+ Ref 2: A blooming tulip: 0.257
-+ Ref 3: Single tulip with leaves: 0.766
-+ Average 0.570
-+ Bars show cosine similarity of TF-IDF vectors. Closer to 1 means more alike.
-
 ## 6. System design
 
 Three components:
@@ -133,20 +105,6 @@ Three components:
 3. **Post-processing.** Replaces biased or gendered terms with neutral ones, for fairness.
 
 ![Diagram: Captions below a confidence threshold are never shown (captioning system · confidence gate skips weak captions)](images/chart-ca1aaa0f3ae6d6bb.png)
-
-+ Image · Uploaded
-+ Preprocess · Resize, scale
-+ Generator · Beam search
-+ Confidence · Sure enough?
-+ Post-process · Fair wording
-+ Suggestion · Short name
-+ No suggestion · Ambiguous image 🟡
-+ Image → Preprocess
-+ Preprocess → Generator
-+ Generator → Confidence
-+ Confidence → Post-process
-+ Post-process → Suggestion
-+ Confidence ⇢ No suggestion: below threshold 🟡
 
 ## 7. Interview takeaways
 

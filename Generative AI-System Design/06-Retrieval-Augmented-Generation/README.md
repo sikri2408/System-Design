@@ -34,19 +34,6 @@ Running example: for the expense question, retrieval pulls the expense-policy ch
 
 ![Diagram: RAG finds the right chunks first, then the LLM answers from them (RAG flow · retrieve, then generate)](images/chart-aefba17d5e438685.png)
 
-+ User query · expense question
-+ Retriever · embed + search (Retrieval)
-+ Top chunks · policy page text (Retrieval)
-+ LLM · writes the answer (Generation)
-+ Vector index · 40M chunks (Data store)
-+ Answer + sources · cites the policy (Final output)
-+ User query → Retriever
-+ Retriever → Top chunks
-+ Top chunks → LLM
-+ User query → LLM: the query goes to the LLM too
-+ Vector index → Retriever: nearest chunks
-+ LLM → Answer + sources: writes from chunks only
-
 The retriever searches the vector index; the LLM sees only the retrieved chunks plus the query, so its answer can be traced back to documents.
 
 ## 3. Data preparation: parse, chunk, index
@@ -67,26 +54,6 @@ That is about 40 million chunks, growing 20% a year. Keyword search and full-tex
 
 ![Diagram: PDFs become overlapping chunks, then vectors in an index (data preparation · parse, chunk, embed, index)](images/chart-ac0854cdd2a68f2e.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ PDF pages · 5M pages
-+ 1 Parse · layout + OCR
-+ 2 Chunk · small pieces
-+ 3 Embed · CLIP vectors
-+ Index · vector table
-+ Chunking: 500-character pieces that overlap by 200
-+ one page: about 1,500 characters
-+ chunk 1
-+ chunk 3
-+ chunk 5
-+ chunk 2
-+ chunk 4
-+ Neighbors repeat 200 characters, so a sentence cut at one edge appears whole in the next chunk.
-+ One page gives 5 text chunks plus 3 image chunks.
-+ PDF pages → 1 Parse
-+ 1 Parse → 2 Chunk
-+ 2 Chunk → 3 Embed
-+ 3 Embed → Index
 
 Each step turns messy PDFs into small, searchable vectors; overlap keeps ideas from being cut in half.
 
@@ -111,16 +78,6 @@ We use clustering-based ANN, often through a library such as FAISS.
 
 ![Diagram: Clustering-based search skips most of the index (approximate nearest neighbor · clustering-based)](images/chart-679f5f8e871cd9a3.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ How the search narrows
-+ 1\. Compare the query with every cluster center
-+ 2\. Keep the closest
-+ cluster (or two)
-+ 3\. Search only inside
-+ the kept clusters
-+ Exact search would scan all 40M vectors instead.
-+ Searched cluster · Skipped clusters · Query
 
 The query is compared with a few cluster centers, then with the vectors of the nearest cluster only.
 
@@ -154,19 +111,6 @@ Example: the context says Marie Curie won Nobel Prizes in Physics and Chemistry.
 
 ![Diagram: Four checks, four different failure points (RAG evaluation · four checks)](images/chart-975e20982d3b3a80.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Query · what the user asked
-+ Retrieved chunks · what search found
-+ Generated answer · what the LLM wrote
-+ Reference · gold answer
-+ Answer correctness
-+ matches the reference?
-+ Retrieval check · Generation check · End-to-end check · Needs a reference answer
-+ Query — Retrieved chunks: Context relevance · right chunks on top? (Retrieval check)
-+ Query — Generated answer: Answer relevance · addresses the question? (End-to-end check)
-+ Retrieved chunks — Generated answer: Faithfulness · sticks to the chunks? (Generation check)
-+ Generated answer — Reference (Needs a reference answer)
 
 Each line compares two things, so a low score points at the retriever, the LLM, or the final answer.
 
@@ -183,32 +127,6 @@ Indexing runs offline: parse, chunk, embed, store.
 
 ![Diagram: Indexing runs offline; each question passes four online stages (RAG system design · offline index, online query)](images/chart-85326e882e2e5977.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Offline: build the index
-  + Company docs · wiki + Q&A site
-  + Parse + chunk · layout, OCR, overlap
-  + Embed · CLIP text + image
-  + Vector index · 40M chunks
-+ Online: answer one question
-  + Query · employee
-  + Safety · block unsafe
-  + Expansion · rephrase
-  + Retrieval · CLIP + ANN
-  + Generation · CoT + top-p
-  + Answer · with sources
-+ unsafe: refuse
-+ Data store · Generation · Safety gate · Final output
-+ Company docs → Parse + chunk
-+ Parse + chunk → Embed
-+ Embed → Vector index
-+ Vector index → Retrieval: searched at query time
-+ Query → Safety
-+ Safety → Expansion
-+ Expansion → Retrieval
-+ Retrieval → Generation
-+ Generation → Answer
-+ Safety → unsafe: refuse: Retrieval
 
 The offline lane fills the index; the online lane reads from it for every question.
 

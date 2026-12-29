@@ -27,25 +27,6 @@ Input: the user’s photos. Output: headshots of that person. We start from a pr
 
 ![Diagram: Tuning-free trains once; tuning-based trains for every person (tuning-based vs tuning-free personalization)](images/chart-0c611ce19e6f17f7.png)
 
-+ Tuning-based: finetune per person
-+ Pretrained · generic T2I model
-+ Finetune · for this person
-+ Personalized · model, one each
-+ Headshots · of that person
-+ A new finetune is needed for every new person.
-+ Tuning-free: train once, serve everyone
-+ New photo · even a single one
-+ Visual encoder · reads the face
-+ T2I model · weights unchanged
-+ Headshots · no new training
-+ encoder and model are finetuned together once, then reused for everyone
-+ Pretrained → Finetune
-+ Finetune → Personalized
-+ Personalized → Headshots · of that person
-+ New photo → Visual encoder
-+ Visual encoder → T2I model
-+ T2I model → Headshots · no new training
-
 Tuning-free shifts the cost to one shared training run; tuning-based pays it again for each person.
 
 **Textual inversion.** Add one new special token for the subject and learn only its embedding. Everything else stays frozen. It is light and keeps the base model intact, but one token struggles to hold fine facial detail.
@@ -65,18 +46,6 @@ $$
 
 ![Diagram: The three methods differ in what they train (textual inversion vs DreamBooth vs LoRA)](images/chart-45413b1fda0a03b8.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Textual inversion · stored per person · one token embedding · subject detail learned · Low
-  + New token embedding · trained
-  + Diffusion model · frozen
-+ DreamBooth · stored per person · several GB · subject detail learned · High
-  + Rare token \[V\] · frozen
-  + Diffusion model · all weights trained
-+ LoRA · stored per person · a few MB · subject detail learned · Moderate
-  + Rare token \[V\] · frozen
-  + Diffusion model · frozen
-    + low-rank matrices (Trained)
 
 The more a method trains, the more detail it captures and the more it must store per person.
 
@@ -123,19 +92,6 @@ The weights alpha and beta are hyperparameters that trade identity strength agai
 
 ![Diagram: Two losses balance one identity against people in general (DreamBooth training · two losses)](images/chart-eca8b584f8c9a699.png)
 
-+ Subject photos · tagged with \[V\]
-+ Generic faces · from a base model
-+ Diffusion model · finetuned
-+ Reconstruction loss · keeps identity
-+ Prior preservation · keeps people general
-+ Overall loss · alpha x reconstruction · + beta x prior
-+ Reconstruction pulls the model toward this person; prior preservation stops it forgetting people in general.
-+ Subject photos → Diffusion model
-+ Generic faces → Diffusion model
-+ Diffusion model → Reconstruction loss
-+ Diffusion model → Prior preservation
-+ Overall loss ← Reconstruction loss, Prior preservation
-
 Both losses update the same model; alpha and beta set which one pulls harder.
 
 **Sampling.** Users give no prompts, so we write a fixed set of professional prompts that include the identifier, for example “A professional headshot of \[V\] smiling in front of a plain white background” and “A close-up of \[V\] with a neutral expression, wearing formal attire”. Each starts from random noise and is denoised step by step with classifier-free guidance (Chapter 9).
@@ -163,41 +119,11 @@ Three pipelines cover the work.
 
 ![Diagram: Data preparation filters uploads before training (data pipeline)](images/chart-c5368e04b3da3db1.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ User uploads · 10-20 photos (User data)
-+ Quality assessors · face, blur, expression (Checks)
-+ Enough images? · more than 15 (Checks)
-+ Data preparation · crop, resize, caption
-+ Generic prompts · a photo of a person (Generic data)
-+ Generic images · made by pretrained model (Generic data)
-+ User uploads → Quality assessors
-+ Quality assessors → Enough images?
-+ Enough images? → Data preparation: Yes
-+ Generic prompts → Generic images: pretrained diffusion model
-+ Enough images? ⇢ User uploads: No: ask the user for more photos 🟡
 
 Bad or too few photos are caught before any training time is spent.
 
 ![Diagram: Train once per user, then generate and check headshots (training and inference pipeline)](images/chart-5cb7ec2d71f2fe4b.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Training
-+ Pretrained T2I model · Inference
-+ Prepared images · subject and generic
-+ Model trainer · DreamBooth finetune
-+ Personalized model · knows this person
-+ Prompts with \[V\] · hand-engineered
-+ Image generator · random initial noise
-+ Quality check · meets quality?
-+ Uploader service · sends to the user
-+ Prepared images → Model trainer
-+ Model trainer → Personalized model
-+ Prompts with \[V\] → Image generator
-+ Image generator → Quality check
-+ Quality check → Uploader service: Yes
-+ Uploader service ⇢ Image generator: No: retry with new noise 🟡
 
 Failed images are simply regenerated with new random noise, so users only see good ones.
 

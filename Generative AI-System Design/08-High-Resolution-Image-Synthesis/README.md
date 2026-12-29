@@ -24,14 +24,6 @@ The input is just a request for a new image. The output is a high-resolution ima
 
 ![Diagram: Only autoregressive models reach high resolution in seconds (approach choice · three candidates, one pick)](images/chart-434e69b1b17e594a.png)
 
-+ The goal · 1024 to 2048 pixels · about 5 seconds
-+ VAE and GAN · posterior collapse above about 512x512 pixels · Rejected 🟡
-+ Diffusion · many denoising steps: several minutes per image · Too slow here 🟡
-+ Autoregressive · chunk-by-chunk tokens: seconds per image · Chosen
-+ The goal → VAE and GAN
-+ The goal → Diffusion
-+ The goal → Autoregressive
-
 Each family is checked against the same goal; only one meets both the size and the speed target.
 
 **Choice: autoregressive.** Chapter 9 covers diffusion in detail.
@@ -53,25 +45,6 @@ The approach has two models: an **image tokenizer** (image to discrete tokens an
 
 ![Diagram: The tokenizer turns an image into integer tokens and back (image tokenizer · encoder, quantizer, decoder)](images/chart-e9d99b51cfd09fb8.png)
 
-+ Image · 1024x1024
-+ Encoder · CNN · conv + ReLU
-+ Quantizer · nearest · codebook entry
-+ 6 · 27 · 8
-  + 40 · 97 · 41
-  + 26 · 39 · 72
-+ Token IDs
-+ one per patch
-+ Decoder · CNN · transp. conv
-+ Image · rebuilt
-+ Codebook · k learned vectors
-+ Serving needs only the decoder; the encoder is used in training and to tokenize the data.
-+ Image · 1024x1024 → Encoder
-+ Encoder → Quantizer
-+ Quantizer → 6
-+ 6 → Decoder
-+ Decoder → Image · rebuilt
-+ Codebook → Quantizer
-
 The quantizer is the bridge: it turns continuous vectors into the integer tokens the Transformer predicts.
 
 **Tokenizer training.** It is self-supervised: no labels, just rebuild the input image. We train on about 5 million images, plus public sets such as LAION-400M, to learn a richer codebook. The overall loss is a weighted sum of four losses, with weights tuned by experiment.
@@ -85,25 +58,6 @@ The quantizer is the bridge: it turns continuous vectors into the integer tokens
 
 ![Diagram: Four losses train the tokenizer to rebuild images faithfully (tokenizer training · four losses)](images/chart-2ff4c570b059352e.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Image · original
-+ Encoder · CNN
-+ Quantizer · codebook
-+ Decoder · CNN
-+ Rebuilt · image
-+ Discriminator · patch-based (Adversarial loss)
-+ Adversarial loss
-+ make it say real
-+ Overall loss = weighted sum of the four, with weights tuned by experiment.
-+ Image → Encoder
-+ Encoder → Quantizer
-+ Quantizer → Decoder
-+ Decoder → Rebuilt
-+ Rebuilt → Discriminator
-+ Image — Rebuilt: Reconstruction loss: rebuilt pixels match the original
-+ Encoder — Quantizer: Quantization loss: encoder output near its codebook entry
-+ Image — Rebuilt: Perceptual loss: VGG features of original and rebuilt match
 
 Each loss compares a different pair, so together they keep pixels, codes, content and realism in line.
 
@@ -119,31 +73,6 @@ Each loss compares a different pair, so together they keep pixels, codes, conten
 
 ![Diagram: The generator predicts one token at a time, then the decoder paints the image (sampling loop · predict, pick, append, decode)](images/chart-bac2c55751577917.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ 6
-+ 27
-+ 8
-+ 40
-+ ?
-+ ...
-+ 72
-+ seed (random) · token 256
-+ Image generator · Transformer
-+ Probabilities · for every token
-+ Top-p sampling · choose one token
-+ Reshape · tokens into a grid
-+ Tokenizer decoder · tokens to pixels
-+ Image · 1024x1024
-+ Each token stands for a 64x64-pixel block.
-+ 1024x1024 pixels = 256 blocks = 256 generation steps.
-+ 8 → Image generator: sequence so far
-+ Image generator → Probabilities
-+ Probabilities → Top-p sampling
-+ Top-p sampling → ?: next token · append to the sequence
-+ 72 → Reshape: all 256 tokens done
-+ Reshape → Tokenizer decoder
-+ Tokenizer decoder → Image
 
 The loop runs 256 times for a 1024x1024 image; only then does the decoder run, once.
 
@@ -166,23 +95,6 @@ Three services run in order:
 Generation and decoding are separate because the generator and tokenizer are different models with different compute needs and latencies, so each scales on its own.
 
 ![Diagram: Super-resolution runs only for 2048x2048 requests (system design · generation, decoding, super-resolution)](images/chart-b4d63ffde9f6ccc1.png)
-
-+ User · asks for 1024 or 2048
-+ Generation · service · makes tokens
-+ Decoding · service · rebuilds image
-+ Super-res · service · pretrained, 2x
-+ Image · result
-+ Generator · decoder-only
-+ Tokenizer · decoder part
-+ Generator and decoder are different models, so each service scales on its own.
-+ The tokenizer's encoder is not deployed; it is only needed in training.
-+ User → Generation
-+ Generation → Decoding: tokens
-+ Decoding → Super-res: 1024 px
-+ Super-res → Image: 2048 px
-+ Decoding → Image: user asked for 1024 px: skip super-resolution
-+ Generation ↔ Generator
-+ Decoding ↔ Tokenizer
 
 A 1024 px request skips the last service; a 2048 px request goes through it.
 

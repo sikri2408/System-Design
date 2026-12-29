@@ -30,16 +30,6 @@ Four families are common:
 
 ![Chart: Only GANs are both fast and able to edit facial attributes (scorecard · four approaches, seven traits)](images/chart-ffa1762e74564388.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ VAE · GAN (chosen) · Autoregressive · Diffusion
-+ Image quality · Low (Unfavorable) · Moderate (Middle) · High (Favorable) · Exceptional (Favorable)
-+ Generation speed · Fast (Favorable) · Fast (Favorable) · Slow (Unfavorable) · Slow (Unfavorable)
-+ Training stability · Stable (Favorable) · Unstable (Unfavorable) · Stable (Favorable) · Stable (Favorable)
-+ Control of output · Limited (Unfavorable) · Limited (Unfavorable) · Flexible (Favorable) · Moderate (Middle)
-+ Facial editing · No (Unfavorable) · Yes (Favorable) · No (Unfavorable) · No (Unfavorable)
-+ Novelty · Limited (Unfavorable) · Limited (Unfavorable) · High (Favorable) · High (Favorable)
-+ Resource cost · Moderate (Middle) · Moderate (Middle) · High (Unfavorable) · High (Unfavorable)
 
 Green is favorable, red unfavorable. The GAN column is the only one that is fast and supports facial editing.
 
@@ -66,57 +56,12 @@ Four steps get 70,000 images ready for training:
 
 ![Diagram: The generator makes faces; the discriminator judges them (GAN architecture · generator and discriminator)](images/chart-c540f755f79c5049.png)
 
-+ Generator: noise in, face out
-+ Noise vector · 100 random numbers
-+ Upsample · transposed conv · norm + ReLU \[1\]
-+ Upsample · transposed conv · norm + ReLU \[2\]
-+ Last block · same, but Tanh · range -1 to 1
-+ Fake face · 1024x1024
-+ Face image · real or fake
-+ Downsample · stride-2 conv · norm + ReLU \[1\]
-+ Downsample · stride-2 conv · norm + ReLU \[2\]
-+ Head · dense layers sigmoid
-+ P(real) · 0 to 1
-+ Real faces · 70,000 photos
-+ The generator learns from the discriminator's verdict.
-+ Noise vector → Upsample · transposed conv \[1\]
-+ Upsample · transposed conv \[1\] → Upsample · transposed conv \[2\]
-+ Upsample · transposed conv \[2\] → Last block
-+ Last block → Fake face
-+ Face image → Downsample · stride-2 conv \[1\]
-+ Downsample · stride-2 conv \[1\] → Downsample · stride-2 conv \[2\]
-+ Downsample · stride-2 conv \[2\] → Head
-+ Head → P(real)
-+ Fake face → Face image: the fake joins real faces at the judge · Discriminator: face in, real-or-fake out
-+ Real faces → Face image
-
 The fake face goes to the discriminator along with real photos, and its verdict is the training signal.
 
 **Adversarial training.** The two train in turns, as a game: the generator tries to look real, and the discriminator tries to catch fakes. The turns must stay balanced, so neither side wins early.
 
 ![Diagram: The two networks train in turns; the other one is frozen (adversarial training · alternate, freeze the other)](images/chart-e39c9a6a2008f123.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Step 1: train the discriminator · goal: label real as real, fake as fake
-  + Noise \[1\]
-  + Generator · frozen
-  + Fake · image \[1\]
-  + Real · images
-  + Discriminator · updating
-+ Step 2: train the generator · goal: make it say fake is real
-  + Noise \[2\]
-  + Generator · updating
-  + Fake · image \[2\]
-  + Discriminator · frozen
-+ Repeat both steps, taking turns, until the discriminator can no longer spot the fakes.
-+ Noise \[1\] → Generator · frozen
-+ Generator · frozen → Fake · image \[1\]
-+ Fake · image \[1\] → Discriminator · updating
-+ Real → Discriminator · updating
-+ Noise \[2\] → Generator · updating
-+ Generator · updating → Fake · image \[2\]
-+ Fake · image \[2\] → Discriminator · frozen
 
 Freezing one network while the other learns keeps each update focused on one goal.
 
@@ -147,25 +92,6 @@ Good generated faces must be both realistic (quality) and varied (diversity).
 
 ![Diagram: FID compares real and generated faces in feature space (FID · real vs generated feature statistics)](images/chart-42c3f24ea6d7d79a.png)
 
-+ Fake faces · from generator
-+ Inception v3 · pretrained
-+ Features · deep layer \[1\]
-+ Statistics · mean + covariance \[1\]
-+ Real faces · training set
-+ Inception v3 · same model
-+ Features · deep layer \[2\]
-+ Statistics · mean + covariance \[2\]
-+ FID score · lower = better
-+ FID is the Fréchet distance between the two sets of statistics.
-+ A small distance means generated faces match real ones in quality and variety.
-+ Fake faces → Inception v3 · pretrained
-+ Inception v3 · pretrained → Features · deep layer \[1\]
-+ Features · deep layer \[1\] → Statistics · mean + covariance \[1\]
-+ Real faces → Inception v3 · same model
-+ Inception v3 · same model → Features · deep layer \[2\]
-+ Features · deep layer \[2\] → Statistics · mean + covariance \[2\]
-+ FID score ← Statistics · mean + covariance \[1\], Statistics · mean + covariance \[2\]
-
 Both image sets pass through the same frozen model, so only the faces differ.
 
 ## 6. System design
@@ -179,27 +105,6 @@ Four services work together:
 
 ![Diagram: A new model reaches users only after it passes evaluation (face generation system · serving and offline services)](images/chart-53656071cbe39cd3.png)
 
-*The text below describes the image above and may be incomplete or inexact.*
-
-+ Online: generate a face
-  + User request · new face please
-  + Random noise · sample a vector
-  + Generator · one forward pass
-  + Face image · 1024x1024
-+ Offline: train, check, ship
-  + Face data · 70,000 images
-  + Training · adversarial loop
-  + Evaluation · FID + humans
-  + Deployment · ship + monitor
-+ Serving · Offline service · Data · Final output · Rejected model
-+ User request → Random noise
-+ Random noise → Generator
-+ Generator → Face image
-+ Face data → Training
-+ Training → Evaluation
-+ Evaluation → Deployment
-+ Deployment → Generator: better model replaces the old one
-+ Evaluation → Training: below standard: keep the old model, retrain
 
 The serving path stays small and fast; evaluation gates what the deployment service may ship.
 

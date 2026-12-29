@@ -39,14 +39,6 @@ Two data sources: general text (books, websites, social media) to learn language
 
 ![Diagram: Raw text becomes token IDs in four steps (text preparation steps)](images/chart-e8c63d826b945ec1.png)
 
-+ Raw text · books, web, emails (Input)
-+ Clean · English only, dedupe, hide private data (Cleanup)
-+ Normalize · one format for phones (Cleanup)
-+ Subword tokens, IDs · BPE or SentencePiece model-ready numbers (Model input)
-+ Raw text → Clean
-+ Clean → Normalize
-+ Normalize → Subword tokens, IDs
-
 **Step 2: tokenize and index.** Split text into tokens, then replace each token with its ID number.
 
 |  | Character-level | Word-level | Subword-level |
@@ -77,17 +69,6 @@ A decoder-only Transformer has four parts:
 
 ![Diagram: A decoder-only Transformer predicts one token, then repeats (decoder-only Transformer · one token per pass)](images/chart-e478152a424483ab.png)
 
-+ Tokens in · I hope you
-+ Embedding · Plus position
-+ Transformer · Stack of blocks
-+ Output head · Odds per token
-+ Next token (highlighted) · are
-+ Tokens in → Embedding
-+ Embedding → Transformer
-+ Transformer → Output head
-+ Output head → Next token
-+ Next token → Tokens in: Add the new token to the input and repeat until the end token
-
 The model repeats this loop for every new token of the suggestion.
 
 ### Training in two stages
@@ -96,17 +77,6 @@ The model repeats this loop for every new token of the suggestion.
 - **Finetuning:** continue on about one billion emails so the model learns email style.
 
 ![Diagram: Two-stage training: language first, then the email task (two-stage training · general data then email data)](images/chart-0bc959533a3aa1f8.png)
-
-+ General data · Books, web pages
-+ 1\. Pretrain · Learn language
-+ 2\. Finetune · Learn email style
-+ Email data · About 1B emails
-+ Smart Compose (highlighted) · Ready model
-+ Same goal in both stages: predict the next token
-+ General data → 1. Pretrain
-+ 1\. Pretrain → 2. Finetune
-+ 2\. Finetune → Smart Compose
-+ Email data → 2. Finetune
 
 Both stages use the same goal, next-token prediction, with cross-entropy loss: the loss is low when the model gives high probability to the true next token. Benefits: one base model serves many tasks, it generalizes better, and finetuning is fast.
 
@@ -123,11 +93,6 @@ The model generates one token at a time, feeding each choice back in until it ou
 | Stochastic sampling | Pick randomly using the probabilities | Varied, but unpredictable |
 
 ![Diagram: Three ways to pick the next token (sampling methods compared)](images/chart-d022d747dbc5833a.png)
-
-+ Greedy · Keep 1 path · always the top token · Same output each time · can repeat itself
-+ Beam search (chosen) · Keep top 3 paths · at every step · Steady and better · than greedy
-+ Stochastic · Pick by probability · random draw · Varied output · but unpredictable
-+ Users want steady, safe suggestions, so Smart Compose picks the deterministic option.
 
 Smart Compose uses a deterministic method (beam search) because users expect steady, safe suggestions.
 
@@ -162,31 +127,7 @@ The model sits in a small pipeline of services.
 
 ![Diagram: Post-processing keeps only short, confident, fair suggestions (post-processing filters)](images/chart-5ecd20a11c3b0909.png)
 
-+ Top-k phrases · with confidence
-+ Length · not too long (Quality filters)
-+ Confidence · above threshold (Quality filters)
-+ Bias · neutral wording (Fairness and safety)
-+ NSFW filter · words and patterns (Fairness and safety)
-+ Too long or unsure: dropped 🟡
-+ Top-k phrases → Length
-+ Length → Confidence
-+ Confidence → Bias
-+ Bias → NSFW filter
-+ Length ⇢ Too long or unsure: dropped 🟡
-
 ![Diagram: Suggestions pass three services before the user sees them (Smart Compose pipeline · 5 stages)](images/chart-964e9ee692ee77e4.png)
-
-+ User types · Partial email
-+ Triggering · Enough text?
-+ Generator · Beam search
-+ Post-process · Filter and fix · Drops long, unsure, biased and NSFW text
-+ Display (highlighted) · Top suggestion
-+ Trained model
-+ User types → Triggering
-+ Triggering → Generator
-+ Generator → Post-process
-+ Post-process → Display
-+ Trained model → Generator
 
 ## 7. Interview takeaways
 

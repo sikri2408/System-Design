@@ -47,24 +47,6 @@ RoPE is the common modern choice.
 
 ![Diagram: Three stages turn raw text into a helpful, safe assistant (three-stage LLM training · data, stage, model)](images/chart-91d9dcba7de61aae.png)
 
-+ Internet text · Trillions of tokens
-+ Demonstrations · 10K to 100K pairs
-+ Human rankings · Which answer is better
-+ 1\. Pretraining · Next-token prediction
-+ 2\. Finetuning (SFT) · Prompt and response pairs
-+ 3\. RLHF · Reward model plus PPO
-+ Base model · Only continues text
-+ SFT model · Answers prompts
-+ Aligned model · Helpful and safe
-+ Internet text → 1. Pretraining
-+ Demonstrations → 2. Finetuning (SFT)
-+ Human rankings → 3. RLHF
-+ 1\. Pretraining → Base model
-+ 2\. Finetuning (SFT) → SFT model
-+ 3\. RLHF → Aligned model
-+ 1\. Pretraining → 2. Finetuning (SFT)
-+ 2\. Finetuning (SFT) → 3. RLHF
-
 **1. Pretraining.** Train on trillions of tokens from the internet to build a base model with broad language and world knowledge. It costs millions of dollars and takes months. Typical sources: Common Crawl, C4, GitHub, Books, Wikipedia, ArXiv and Stack Exchange. Llama 1 used about 1.4 trillion tokens, with Common Crawl at 67%. The goal is next-token prediction with cross-entropy loss.
 
 The result only continues text. Given “I want to learn programming” it keeps writing the sentence instead of answering.
@@ -81,20 +63,6 @@ SFT answers are plausible but not always the best. One may be unhelpful, unsafe 
 To train the reward model, collect prompts, let the SFT model write several answers, have humans rank them, then build (prompt, winning, losing) pairs. The margin ranking loss is max(0, m minus (score\_win minus score\_lose)): the model is pushed until the winner outscores the loser by at least the margin m.
 
 ![Diagram: RLHF loop: score the answers, then nudge the model toward high scores (RLHF optimization loop · 5 steps and an update)](images/chart-d197f79eb6367c8f.png)
-
-+ Prompt · A user question
-+ SFT model · Model to improve
-+ Answers · Several per prompt
-+ Reward model · Scores each answer
-+ Score · One number each
-+ Update weights · PPO favors high scores
-+ The reward model is trained first, from human rankings of answers. Then this loop repeats.
-+ Prompt → SFT model
-+ SFT model → Answers
-+ Answers → Reward model
-+ Reward model → Score
-+ Score → Update weights
-+ Update weights → SFT model
 
 ## 4. Sampling
 
@@ -125,19 +93,6 @@ The chatbot uses top-p sampling.
 
 ![Chart: Chatbots sample with top-p and a middle temperature (sampling methods and temperature by use case)](images/chart-1e13b26aac1a71b5.png)
 
-+ Deterministic
-  + Greedy
-  + Beam
-+ Stochastic · chatbot pick
-  + Multinomial
-  + Top-k
-  + Top-p
-+ Temperature by use case
-+ 0.2 · Code
-+ 0.5 · Chatbot
-+ 0.7 · Creative
-+ 0 = focused · 1 = more creative
-
 ## 5. Evaluation
 
 Perplexity alone says little about what an LLM can do, so we test it from several sides.
@@ -153,19 +108,6 @@ Perplexity alone says little about what an LLM can do, so we test it from severa
 
 ![Diagram: An LLM is tested offline from four sides, then online (LLM evaluation map · offline and online)](images/chart-7dfc1e9534b917e3.png)
 
-+ Offline, before launch
-  + Traditional · Perplexity: how well it predicts real text
-  + Task-specific · Reasoning, knowledge, reading · Math, code, MMLU, AGIEval
-  + Safety · Toxicity, bias, truthfulness · Privacy, adversarial attacks
-  + Human evaluation · People rate helpfulness and · safety. Most reliable check.
-+ Online, after launch
-  + User feedback and ratings
-  + Engagement
-  + Queries, session length
-  + Conversion rate
-  + Online leaderboards
-  + For example Chatbot Arena
-
 ## 6. System design
 
 Besides the model, the chatbot needs an inference pipeline that handles each user message in real time:
@@ -178,23 +120,6 @@ Besides the model, the chatbot needs an inference pipeline that handles each use
 6. **Session management.** Keeps the chat history and feeds it, with the enhanced prompt, into the generator so follow-ups make sense.
 
 ![Diagram: Every prompt and every answer passes a safety check (chatbot inference pipeline · two safety gates)](images/chart-9fb4f0a20b1db4ee.png)
-
-+ Prompt · From the user
-+ Safety · Check prompt (safety checks)
-+ Enhancer · Clean prompt (prompt preparation)
-+ Generator · LLM, top-p (the LLM)
-+ Safety · Check answer (safety checks)
-+ Reply · To the user
-+ Session history · Past turns (prompt preparation)
-+ Rejection reply · Polite explanation 🟡
-+ Prompt → Safety · Check prompt
-+ Safety · Check prompt → Enhancer
-+ Enhancer → Generator
-+ Generator → Safety · Check answer
-+ Safety · Check answer → Reply
-+ Session history → Generator
-+ Safety · Check prompt ⇢ Rejection reply: unsafe prompt 🟡
-+ Safety · Check answer ⇢ Rejection reply: unsafe answer 🟡
 
 ## 7. Interview takeaways
 
